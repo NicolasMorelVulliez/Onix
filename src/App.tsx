@@ -2,6 +2,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth'
 import { createRootRoute, createRoute, createRouter, Navigate, Outlet, RouterProvider } from '@tanstack/react-router'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { AccountsPage } from './components/AccountsPage'
+import { AssistantView } from './components/AssistantView'
 import type { InkSearch } from './components/ink/InkEditor'
 import { CalendarView } from './components/calendar/CalendarView'
 import { DrivePicker } from './components/drive/DrivePicker'
@@ -63,6 +64,7 @@ const driveRoute = createRoute({ getParentRoute: () => appRoute, path: '/drive',
 const accountsRoute = createRoute({ getParentRoute: () => appRoute, path: '/accounts', component: AccountsPage })
 const mailRoute = createRoute({ getParentRoute: () => appRoute, path: '/mail', component: MailView })
 const notificationsRoute = createRoute({ getParentRoute: () => appRoute, path: '/notifications', component: NotificationsPage })
+const assistantRoute = createRoute({ getParentRoute: () => appRoute, path: '/assistant', component: AssistantView })
 const todayRoute = createRoute({ getParentRoute: () => appRoute, path: '/today', component: TodayView })
 const importRoute = createRoute({ getParentRoute: () => appRoute, path: '/import', component: ImportPage })
 const notebooksRoute = createRoute({ getParentRoute: () => appRoute, path: '/notebooks', component: NotebooksView })
@@ -80,6 +82,7 @@ const routeTree = rootRoute.addChildren([
     homeRoute,
     importRoute,
     todayRoute,
+    assistantRoute,
     pageRoute,
     trashRoute,
     calendarRoute,
@@ -121,20 +124,10 @@ declare module '@tanstack/react-router' {
 export function App() {
   useApplyTheme()
   const [user, setUser] = useState<User | null | undefined>(auth ? undefined : null)
-  // Signed in isn't enough: only the owner and the accounts they added get in (see lib/access).
-  const [allowed, setAllowed] = useState<{ uid: string; ok: boolean } | null>(null)
 
   useEffect(() => (auth ? onAuthStateChanged(auth, setUser) : undefined), [])
-  useEffect(() => {
-    if (!user) return
-    let stop = false
-    checkAccess(user).then((ok) => !stop && setAllowed({ uid: user.uid, ok }))
-    return () => {
-      stop = true
-    }
-  }, [user])
-
-  const access = user && allowed?.uid === user.uid ? allowed.ok : undefined
+  // Signed in isn't enough: only the owner and the allowed accounts get in (see lib/access).
+  const access = user ? checkAccess(user) : undefined
   // Every allowed account works in the owner's space.
   const space = access ? OWNER : undefined
   useEffect(() => (space ? startSync(space) : undefined), [space])
@@ -143,7 +136,6 @@ export function App() {
 
   if (auth && user === undefined) return <Splash />
   if (auth && !user) return <Login />
-  if (auth && user && access === undefined) return <Splash />
   if (auth && user && !access) return <NoAccess email={user.email} />
   return <RouterProvider router={router} />
 }

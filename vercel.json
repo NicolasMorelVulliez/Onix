@@ -11,6 +11,9 @@
     },
     "api/ai/cronograma.ts": {
       "maxDuration": 60
+    },
+    "api/ai/asistente.ts": {
+      "maxDuration": 60
     }
   }
 }

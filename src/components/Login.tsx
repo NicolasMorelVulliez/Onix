@@ -59,8 +59,7 @@ export function NoAccess({ email }: { email: string | null }) {
         </div>
         <p className="mb-1 font-medium">Esta cuenta no tiene acceso</p>
         <p className="mb-5 text-sm text-muted">
-          {email ?? 'Esta cuenta'} no está habilitada para entrar a Onix. Si es tuya, entrá con tu cuenta principal y agregala en
-          Cuentas → Quién puede entrar.
+          {email ?? 'Esta cuenta'} no está habilitada para entrar a Onix. Entrá con una de tus cuentas habilitadas.
         </p>
         <button type="button" onClick={() => signOut(auth!)} className="w-full rounded-md border border-line py-2 font-medium hover:bg-hover">
           Entrar con otra cuenta

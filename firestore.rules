@@ -1,28 +1,21 @@
 rules_version = '2';
 
-// Onix is private: only its owner and the Google accounts the owner added (members/{email})
-// get in, and they all work in the owner's space. Keep ownerId() in sync with shared/access.ts.
+// Onix is private: only its owner and the Google accounts listed in allowedEmails() get in, and
+// they all work in the owner's space. Keep both in sync with shared/access.ts (a test checks it).
 service cloud.firestore {
   match /databases/{database}/documents {
     function ownerId() {
       return '6uwvd6RHyMhce5F5GOSDRuUMLRj1';
     }
-    function isOwner() {
-      return request.auth != null && request.auth.uid == ownerId();
+    function allowedEmails() {
+      return ['nicolasmorelvulliez2002@gmail.com', 'nicolas@egosystems.net', 'nicomorel2002@gmail.com'];
     }
     function isMember() {
-      return isOwner() || (request.auth != null
-        && request.auth.token.email_verified == true
-        && exists(/databases/$(database)/documents/members/$(request.auth.token.email)));
+      return request.auth != null && (request.auth.uid == ownerId()
+        || (request.auth.token.email_verified == true && request.auth.token.email.lower() in allowedEmails()));
     }
 
-    // Who else can get in: only the owner decides.
-    match /members/{email} {
-      allow read: if isMember();
-      allow write: if isOwner();
-    }
-
-    // Everything else: users/{space}/{table}/{id}
+    // Everything: users/{space}/{table}/{id}
     match /users/{space}/{table}/{id} {
       allow read, write: if space == ownerId() && isMember();
     }

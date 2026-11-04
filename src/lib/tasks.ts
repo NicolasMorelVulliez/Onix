@@ -39,22 +39,22 @@ export function toTask(page: Page, database: Page): Task {
 }
 
 /** Every task of every database that has a date or a status property. */
-export function useTasks() {
-  return useLiveQuery(async () => {
-    const dbs = await db.pages.filter((p) => p.kind === 'database' && !p.calendar_category && !p.deleted_at && !p.purged).toArray()
-    const withTasks = dbs.filter((d) => {
-      const { dateProp, statusProp } = taskProps(d)
-      return dateProp || statusProp
-    })
-    const byId = new Map(withTasks.map((d) => [d.id, d]))
-    const rows = await db.pages
-      .where('database_id')
-      .anyOf([...byId.keys()])
-      .filter((r) => !r.deleted_at && !r.purged && !r.is_template)
-      .toArray()
-    return rows.map((r) => toTask(r, byId.get(r.database_id!)!))
-  }, [])
+export async function loadTasks() {
+  const dbs = await db.pages.filter((p) => p.kind === 'database' && !p.calendar_category && !p.deleted_at && !p.purged).toArray()
+  const withTasks = dbs.filter((d) => {
+    const { dateProp, statusProp } = taskProps(d)
+    return dateProp || statusProp
+  })
+  const byId = new Map(withTasks.map((d) => [d.id, d]))
+  const rows = await db.pages
+    .where('database_id')
+    .anyOf([...byId.keys()])
+    .filter((r) => !r.deleted_at && !r.purged && !r.is_template)
+    .toArray()
+  return rows.map((r) => toTask(r, byId.get(r.database_id!)!))
 }
+
+export const useTasks = () => useLiveQuery(loadTasks, [])
 
 export async function setTaskDone(task: Task, done: boolean) {
   const prop = task.statusProp

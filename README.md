@@ -84,6 +84,10 @@ La app queda en `https://tu-proyecto.web.app`. En el iPhone: Safari → Comparti
   carpeta de Drive; en cualquier página, `/cuaderno`; y la sección *Cuadernos*. Se guarda como PDF en Drive con los
   trazos como anotaciones (se ven en Drive, Vista Previa, etc. y siguen editables en Onix); sin conexión queda en el
   dispositivo y se sube después.
+- **Asistente** (barra lateral): decile qué tenés que hacer y cuándo ("el jueves a las 15 tengo dentista", "mañana
+  llamar al banco") y lo carga como tarea o como evento en el calendario que corresponde (Laboral / Personal / UADE).
+  También responde "¿qué tengo mañana?", mueve tareas y eventos y marca tareas como hechas. Usa Claude
+  (`ANTHROPIC_API_KEY`, centavos por mensaje); las acciones las hace la app con tus cuentas vinculadas.
 - **Siri:** el atajo *Agregar a Onix* (iCloud Drive → Onix) crea tareas dictadas: "comprar yerba mañana a las 10".
 - **Calendario:** junta todo; creá, editá, mové y borrá eventos de Google; los chips filtran por categoría y *Tareas* muestra filas de bases de datos con fecha.
 - **Correo:** bandeja unificada de todas las cuentas: leer, buscar (sintaxis de Gmail), responder, archivar y redactar
@@ -95,10 +99,10 @@ La app queda en `https://tu-proyecto.web.app`. En el iPhone: Safari → Comparti
 - Las imágenes pegadas en páginas se guardan comprimidas dentro de la página (el plan gratis no tiene storage);
   PDFs y otros archivos van en Drive y se vinculan.
 
-**Seguridad:** Onix es privado. Solo entra la cuenta dueña (`shared/access.ts`) y las cuentas de Google que el dueño
-agrega en *Cuentas → Quién puede entrar*; cualquier otra ve "Esta cuenta no tiene acceso". Lo hacen cumplir las
-reglas de Firestore (`firestore.rules`: solo el espacio del dueño, solo esas cuentas) y todas las funciones de `/api`,
-no solo la pantalla. El permiso permanente de cada cuenta vinculada (refresh token) se cifra en Vercel y solo Vercel
+**Seguridad:** Onix es privado. Solo entran la cuenta dueña y las cuentas de Google de `ALLOWED_EMAILS`
+(`shared/access.ts`); cualquier otra ve "Esta cuenta no tiene acceso". Lo hacen cumplir las reglas de Firestore
+(`firestore.rules`, con la misma lista: solo el espacio del dueño, solo esas cuentas) y todas las funciones de `/api`
+(incluido el asistente), no solo la pantalla. Para sumar o sacar una cuenta se cambian los dos archivos y se publica. El permiso permanente de cada cuenta vinculada (refresh token) se cifra en Vercel y solo Vercel
 puede usarlo; el navegador recibe tokens de 1 hora.
 
 ## Estructura

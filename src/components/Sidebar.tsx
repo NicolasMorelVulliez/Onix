@@ -16,6 +16,7 @@ import {
   NotebookPen,
   Plus,
   Search,
+  Sparkles,
   Trash2,
 } from 'lucide-react'
 import { useMemo, useState, type DragEvent } from 'react'
@@ -60,7 +61,7 @@ export function Sidebar() {
     navigate({ to: '/p/$pageId', params: { pageId: id } })
     setSidebarOpen(false)
   }
-  const go = (to: '/today' | '/calendar' | '/drive' | '/notebooks' | '/mail' | '/accounts' | '/notifications' | '/trash') => {
+  const go = (to: '/assistant' | '/today' | '/calendar' | '/drive' | '/notebooks' | '/mail' | '/accounts' | '/notifications' | '/trash') => {
     navigate({ to })
     setSidebarOpen(false)
   }
@@ -104,6 +105,9 @@ export function Sidebar() {
         </SideButton>
         <SideButton icon={<Plus size={16} />} onClick={async () => open((await createPage()).id)}>
           Nueva página
+        </SideButton>
+        <SideButton icon={<Sparkles size={16} />} onClick={() => go('/assistant')}>
+          Asistente
         </SideButton>
         <SideButton icon={<CalendarCheck size={16} />} onClick={() => go('/today')}>
           Mi día

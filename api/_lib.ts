@@ -5,7 +5,7 @@
  * FIREBASE_PROJECT_ID, APP_ORIGINS (comma-separated, e.g. https://onix.web.app).
  */
 import { compactDecrypt, CompactEncrypt, createRemoteJWKSet, jwtVerify, SignJWT } from 'jose'
-import { normalizeEmail, OWNER } from '../shared/access.js'
+import { isAllowed, OWNER } from '../shared/access.js'
 
 export const env = (name: string) => {
   const v = process.env[name]
@@ -66,29 +66,13 @@ async function signedInUser(request: Request) {
   }
 }
 
-const members = new Map<string, { ok: boolean; until: number }>()
-
-/** Whether the owner added this email (members/{email}); answers are kept for a minute. */
-async function isMember(email: string) {
-  const key = normalizeEmail(email)
-  const cached = members.get(key)
-  if (cached && cached.until > Date.now()) return cached.ok
-  // Loaded only here: most calls come from the owner and don't need Firestore.
-  const { adminDb } = await import('./_admin.js')
-  const ok = (await adminDb().doc(`members/${key}`).get()).exists
-  members.set(key, { ok, until: Date.now() + 60_000 })
-  return ok
-}
-
 /**
- * Checks that the caller may use Onix (the owner, or an account the owner added) and returns
- * the space everything belongs to: the owner's (see shared/access.ts).
+ * Checks that the caller may use Onix (the owner or one of the allowed accounts, see
+ * shared/access.ts) and returns the space everything belongs to: the owner's.
  */
 export async function requireMember(request: Request): Promise<string> {
-  const user = await signedInUser(request)
-  if (user.uid === OWNER) return OWNER
-  if (user.email && user.verified && (await isMember(user.email))) return OWNER
-  throw new HttpError(403, 'Esta cuenta no tiene acceso a Onix')
+  if (!isAllowed(await signedInUser(request))) throw new HttpError(403, 'Esta cuenta no tiene acceso a Onix')
+  return OWNER
 }
 
 export class HttpError extends Error {
